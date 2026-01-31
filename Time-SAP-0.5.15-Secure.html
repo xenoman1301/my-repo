@@ -3,47 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://example.com;"> 
     <title>Secure Calculator</title>
-    <script>
-        // Function to validate inputs
-        function validateInput(value) {
-            const regex = /^[0-9]+(\.[0-9]+)?$/; // Only allow numbers and decimals
-            return regex.test(value);
-        }
-        
-        // Function to perform addition
-        function add() {
-            const input1 = document.getElementById('input1').value;
-            const input2 = document.getElementById('input2').value;
-            const resultElement = document.getElementById('result');
-            
-            if (!validateInput(input1) || !validateInput(input2)) {
-                resultElement.innerHTML = 'Invalid input! Please enter valid numbers.';
-                return;
-            }
-            
-            const result = parseFloat(input1) + parseFloat(input2);
-            resultElement.innerHTML = 'Result: ' + result;
-            saveToLocalStorage(input1, input2, result);
-        }
-        
-        // Save results to local storage
-        function saveToLocalStorage(input1, input2, result) {
-            try {
-                const history = JSON.parse(localStorage.getItem('calcHistory')) || [];
-                history.push({input1, input2, result, timestamp: new Date().toISOString()});
-                localStorage.setItem('calcHistory', JSON.stringify(history));
-            } catch (error) {
-                console.error('Error saving to localStorage:', error);
-            }
-        }
-    </script>
 </head>
 <body>
     <h1>Secure Calculator</h1>
-    <input type="text" id="input1" placeholder="Enter first number" />
-    <input type="text" id="input2" placeholder="Enter second number" />
-    <button onclick="add()">Add</button>
-    <p id="result"></p>
+    <form id="calculatorForm">
+        <input type="text" id="inputA" name="inputA" required>
+        <input type="text" id="inputB" name="inputB" required>
+        <button type="submit">Calculate</button>
+    </form>
+    <div id="result"></div>
+    <script>
+        document.getElementById('calculatorForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const inputA = document.getElementById('inputA').value;
+            const inputB = document.getElementById('inputB').value;
+
+            // Input validation
+            if (!/^[0-9.]+$/.test(inputA) || !/^[0-9.]+$/.test(inputB)) {
+                alert('Invalid input!');
+                return;
+            }
+
+            const result = parseFloat(inputA) + parseFloat(inputB);
+            document.getElementById('result').innerText = 'Result: ' + encodeURIComponent(result);
+        });
+
+        // Prevent storing sensitive data in localStorage
+        window.addEventListener('beforeunload', function() {
+            localStorage.clear();
+        });
+
+        // Excel export function with protection
+        function exportToExcel() {
+            const data = document.getElementById('result').innerText;
+            const blob = new Blob([data], { type: 'application/vnd.ms-excel' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'calculator_result.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
 </body>
 </html>
