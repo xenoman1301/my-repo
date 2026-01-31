@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Calculator</title>
+    <script>
+        // Function to validate inputs
+        function validateInput(value) {
+            const regex = /^[0-9]+(\.[0-9]+)?$/; // Only allow numbers and decimals
+            return regex.test(value);
+        }
+        
+        // Function to perform addition
+        function add() {
+            const input1 = document.getElementById('input1').value;
+            const input2 = document.getElementById('input2').value;
+            const resultElement = document.getElementById('result');
+            
+            if (!validateInput(input1) || !validateInput(input2)) {
+                resultElement.innerHTML = 'Invalid input! Please enter valid numbers.';
+                return;
+            }
+            
+            const result = parseFloat(input1) + parseFloat(input2);
+            resultElement.innerHTML = 'Result: ' + result;
+            saveToLocalStorage(input1, input2, result);
+        }
+        
+        // Save results to local storage
+        function saveToLocalStorage(input1, input2, result) {
+            try {
+                const history = JSON.parse(localStorage.getItem('calcHistory')) || [];
+                history.push({input1, input2, result, timestamp: new Date().toISOString()});
+                localStorage.setItem('calcHistory', JSON.stringify(history));
+            } catch (error) {
+                console.error('Error saving to localStorage:', error);
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>Secure Calculator</h1>
+    <input type="text" id="input1" placeholder="Enter first number" />
+    <input type="text" id="input2" placeholder="Enter second number" />
+    <button onclick="add()">Add</button>
+    <p id="result"></p>
+</body>
+</html>
